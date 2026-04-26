@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sila İçin</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            height: 100vh;
+            overflow: hidden;
+            background: radial-gradient(ellipse at bottom, #5c0011 0%, #1a0002 100%);
+            font-family: 'Playfair Display', serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            color: #fff;
+        }
+
+        /* --- Constellations & Stars Background --- */
+        .stars-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .star {
+            position: absolute;
+            background-color: rgba(255, 255, 255, 0.8);
+            border-radius: 50%;
+            animation: twinkle infinite alternate;
+        }
+
+        .shooting-star {
+            position: absolute;
+            width: 100px;
+            height: 1px;
+            background: linear-gradient(90deg, rgba(255,255,255,0.8), transparent);
+            transform: rotate(-45deg);
+            animation: shooting 5s infinite;
+            opacity: 0;
+        }
+
+        @keyframes twinkle {
+            0% { opacity: 0.2; transform: scale(0.8); }
+            100% { opacity: 1; transform: scale(1.2); box-shadow: 0 0 8px #fff; }
+        }
+
+        @keyframes shooting {
+            0% { transform: translateX(0) translateY(0) rotate(-45deg); opacity: 1; }
+            20% { transform: translateX(-300px) translateY(300px) rotate(-45deg); opacity: 0; }
+            100% { opacity: 0; }
+        }
+
+        /* --- Envelope Container --- */
+        .scene {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .envelope-wrapper {
+            position: relative;
+            width: 320px;
+            height: 220px;
+            margin-bottom: 40px;
+            perspective: 1000px;
+        }
+
+        /* Realistic Envelope Elements */
+        .envelope-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, #d9c5b2, #b89f85);
+            border-radius: 4px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+            z-index: 1;
+        }
+
+        .letter {
+            position: absolute;
+            bottom: 5px;
+            left: 10px;
+            right: 10px;
+            height: 200px;
+            background: #fffdf7;
+            border-radius: 2px;
+            z-index: 2;
+            padding: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            transition: all 1.5s cubic-bezier(0.25, 0.8, 0.25, 1);
+            color: #333;
+            opacity: 0;
+            transform: translateY(0) scale(0.9);
+            overflow-y: auto;
+        }
+
+        .envelope-front {
+            position: absolute;
+            bottom: 0;
+            width: 0;
+            height: 0;
+            border-left: 160px solid #c2a88e;
+            border-right: 160px solid #c2a88e;
+            border-bottom: 110px solid #ad9379;
+            border-top: 110px solid transparent;
+            z-index: 3;
+            pointer-events: none;
+        }
+
+        .envelope-flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-left: 160px solid transparent;
+            border-right: 160px solid transparent;
+            border-top: 130px solid #e0cdb8;
+            z-index: 4;
+            transform-origin: top;
+            transition: transform 1s ease-in-out, z-index 0s 0.5s;
+        }
+
+        /* --- Letter Content --- */
+        .letter-content {
+            opacity: 0;
+            transition: opacity 1s ease 1.5s;
+        }
+
+        .letter h1 {
+            font-family: 'Cinzel', serif;
+            font-size: 1.5rem;
+            color: #5c0011;
+            margin-bottom: 15px;
+            text-align: center;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 10px;
+        }
+
+        .letter p {
+            font-size: 1rem;
+            line-height: 1.7;
+            margin-bottom: 15px;
+            color: #444;
+            text-align: justify;
+        }
+
+        .letter .signature {
+            font-style: italic;
+            font-weight: 600;
+            color: #5c0011;
+            text-align: right;
+            margin-top: 20px;
+        }
+
+        /* --- Interaction Button --- */
+        .action-btn {
+            background: transparent;
+            border: 1px solid #d4af37;
+            color: #d4af37;
+            padding: 12px 30px;
+            font-family: 'Cinzel', serif;
+            font-size: 1rem;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+            border-radius: 2px;
+            text-transform: uppercase;
+        }
+
+        .action-btn:hover {
+            background: rgba(212, 175, 55, 0.1);
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.4);
+        }
+
+        .action-text-main { display: block; margin-bottom: 5px; font-size: 0.8rem; opacity: 0.8; }
+        .action-text-sub { font-weight: bold; font-size: 1.1rem; }
+
+        /* --- Animation Classes --- */
+        .open .envelope-flap {
+            transform: rotateX(180deg);
+            z-index: 1;
+        }
+
+        .open .letter {
+            transform: translateY(-160px) scale(1.3);
+            opacity: 1;
+            z-index: 5;
+            height: 380px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+        }
+
+        .open .letter-content {
+            opacity: 1;
+        }
+
+        .hidden {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+        }
+
+        @media (max-width: 600px) {
+            .open .letter {
+                transform: translateY(-120px) scale(1.1);
+                height: 450px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="stars-container" id="stars">
+        <div class="shooting-star" style="top: 10%; left: 80%; animation-delay: 2s;"></div>
+        <div class="shooting-star" style="top: 30%; left: 60%; animation-delay: 7s;"></div>
+    </div>
+
+    <div class="scene">
+        <div class="envelope-wrapper" id="envelope">
+            <div class="envelope-back"></div>
+            <div class="letter">
+                <div class="letter-content">
+                    <h1>Canım Sila,</h1>
+                    <p>Hafta sonu nihayet geldi. Bu fırsatı sadece durup sana olan hayranlığımı dile getirmek için kullanmak istedim.</p>
+                    <p>Mutfakta bir şef olarak ne kadar yorulduğunu, her tabakta ne kadar büyük bir emek verdiğini görüyorum. Gösterdiğin bu inanılmaz güce, o dik duruşuna ve her haftayı böylesine cesurca atlatmana hayranım.</p>
+                    <p>Ne kadar zor olursa olsun, ne kadar yorulursan yorul, içindeki o muhteşem ışığı asla kaybetmiyorsun. Seninle kelimelerin tarif edemeyeceği kadar çok gurur duyuyorum.</p>
+                    <p class="signature">Seni çok seviyorum.<br>Sonsuza dek.</p>
+                </div>
+            </div>
+            <div class="envelope-front"></div>
+            <div class="envelope-flap"></div>
+        </div>
+
+        <button class="action-btn" id="open-btn" onclick="openEnvelope()">
+            <span class="action-text-main">Something awaits you</span>
+            <span class="action-text-sub">Click Me</span>
+        </button>
+    </div>
+
+    <script>
+        // Generate twinkling stars for the background
+        const starsContainer = document.getElementById('stars');
+        for (let i = 0; i < 70; i++) {
+            let star = document.createElement('div');
+            star.className = 'star';
+            star.style.width = Math.random() * 3 + 'px';
+            star.style.height = star.style.width;
+            star.style.top = Math.random() * 100 + '%';
+            star.style.left = Math.random() * 100 + '%';
+            star.style.animationDuration = (Math.random() * 3 + 2) + 's';
+            star.style.animationDelay = Math.random() * 2 + 's';
+            starsContainer.appendChild(star);
+        }
+
+        // Handle interaction
+        function openEnvelope() {
+            document.getElementById('envelope').classList.add('open');
+            document.getElementById('open-btn').classList.add('hidden');
+        }
+    </script>
+</body>
+</html>
